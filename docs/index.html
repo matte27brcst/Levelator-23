@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Levelator-23 — normalizza i file audio a −23 LUFS</title>
+    <meta name="description" content="Normalizzatore audio Windows per radio: WAV, MP3 e FLAC in ingresso, uscita WAV 48 kHz 16 bit o MP3 320 kbps 48 kHz a −23 LUFS. App WinForms .NET Framework 4.7.2 con FFmpeg incluso.">
+    <style>
+        :root {
+            --bg: #080c14;
+            --panel: #0f1624;
+            --panel-2: #121b2c;
+            --line: #1e2a40;
+            --text: #e8eef8;
+            --muted: #93a3ba;
+            --cyan: #22d3ee;
+            --blue: #3b82f6;
+            --green: #34d399;
+            --orange: #fb923c;
+            --violet: #a78bfa;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            background: radial-gradient(1200px 600px at 80% -10%, rgba(34, 211, 238, .14), transparent 60%),
+                        radial-gradient(900px 500px at 0% 20%, rgba(59, 130, 246, .12), transparent 60%),
+                        var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+        a { color: var(--cyan); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+        .nav {
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            padding: 18px 0;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+        .brand .logo {
+            width: 34px; height: 34px; border-radius: 9px;
+            display: grid; place-items: center;
+            background: linear-gradient(135deg, var(--cyan), var(--blue));
+            color: #04121c; font-size: 18px;
+        }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; color: var(--muted); }
+        .nav-links a { color: var(--muted); }
+        .nav-links a:hover { color: var(--text); text-decoration: none; }
+        .hero { padding: 36px 0 26px; }
+        .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.1; margin: 0 0 14px; letter-spacing: -.5px; }
+        .hero h1 span { background: linear-gradient(90deg, var(--cyan), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero p.lead { font-size: 18px; color: #c3cfe0; max-width: 760px; margin: 0 0 22px; }
+        .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+        .badges li {
+            font-size: 12px; font-weight: 600; letter-spacing: .3px;
+            padding: 4px 10px; border-radius: 999px;
+            border: 1px solid var(--line); background: rgba(15, 22, 36, .8); color: #c3cfe0;
+        }
+        .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 15px;
+            border: 1px solid var(--line); color: var(--text); background: var(--panel);
+            transition: transform .12s ease, border-color .12s ease, background .12s ease;
+        }
+        .btn:hover { text-decoration: none; transform: translateY(-1px); border-color: #31456a; }
+        .btn.primary { background: linear-gradient(135deg, var(--cyan), var(--blue)); color: #04121c; border-color: transparent; }
+        .btn.primary:hover { filter: brightness(1.06); }
+        .note { color: var(--muted); font-size: 13px; margin-top: 12px; }
+        .shot {
+            margin: 30px 0 10px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+            background: var(--panel); box-shadow: 0 30px 80px rgba(0, 0, 0, .45);
+        }
+        .shot svg { display: block; width: 100%; height: auto; }
+        .shot figcaption { padding: 10px 16px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+        section { padding: 44px 0 8px; }
+        section h2 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.3px; }
+        section p.sub { color: var(--muted); margin: 0 0 24px; max-width: 760px; }
+        .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+        .card {
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px 16px;
+        }
+        .card .ico {
+            width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+            font-size: 18px; margin-bottom: 10px; background: rgba(34, 211, 238, .12); color: var(--cyan);
+        }
+        .card:nth-child(3n+2) .ico { background: rgba(167, 139, 250, .12); color: var(--violet); }
+        .card:nth-child(3n) .ico { background: rgba(251, 146, 60, .12); color: var(--orange); }
+        .card h3 { margin: 0 0 6px; font-size: 16px; }
+        .card p { margin: 0; color: var(--muted); font-size: 14px; }
+        .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+        .col-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--cyan); margin: 0 0 10px; }
+        .steps { counter-reset: step; display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+        .steps li {
+            counter-increment: step; position: relative; padding: 14px 16px 14px 58px;
+            background: var(--panel); border: 1px solid var(--line); border-radius: 12px; color: #c3cfe0; font-size: 14px;
+        }
+        .steps li::before {
+            content: counter(step); position: absolute; left: 16px; top: 13px;
+            width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+            background: rgba(34, 211, 238, .24); color: #bdefff; font-weight: 700;
+        }
+        .inline-code, code {
+            font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px;
+            background: rgba(34, 211, 238, .08); color: #bdefff; padding: 1px 6px; border-radius: 6px;
+        }
+        pre {
+            margin: 0; padding: 14px 16px; background: #070b12; border: 1px solid var(--line); border-radius: 12px;
+            overflow-x: auto; font-size: 13px; color: #c9e7f2; line-height: 1.55;
+        }
+        pre code { background: none; padding: 0; color: inherit; }
+        .files { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 4px; }
+        .files th, .files td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+        .files th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+        .files tr:last-child td { border-bottom: 0; }
+        .files td:first-child { white-space: nowrap; }
+        .files code { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; color: #bdefff; background: none; padding: 0; }
+        .table-wrap { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+        footer { margin-top: 48px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+        footer a { color: var(--muted); text-decoration: underline; }
+        @media (max-width: 720px) { .nav-links { display: none; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="nav">
+        <div class="brand"><span class="logo">◈</span> Levelator-23</div>
+        <nav class="nav-links">
+            <a href="#funzioni">Funzioni</a>
+            <a href="#come-funziona">Come funziona</a>
+            <a href="#download">Download</a>
+            <a href="#sorgenti">Sorgenti</a>
+            <a href="https://github.com/matte27brcst/Levelator-23">GitHub</a>
+        </nav>
+    </div>
+
+    <div class="hero">
+        <h1>Audio a <span>−23 LUFS</span><br>pronti per l'emissione.</h1>
+        <p class="lead">
+            Levelator-23 normalizza file WAV, MP3 e FLAC al livello standard di −23 LUFS e li converte in
+            WAV 48 kHz 16 bit oppure MP3 320 kbps 48 kHz. Trascini i file, scegli il formato e premi Converti.
+            Nasce per preparare in modo rapido i file destinati all'emissione radio.
+        </p>
+        <ul class="badges">
+            <li>Windows 10 / 11</li>
+            <li>Offline</li>
+            <li>App WinForms .NET Framework 4.7.2</li>
+            <li>WAV · MP3 · FLAC</li>
+            <li>−23 LUFS</li>
+            <li>FFmpeg incluso</li>
+        </ul>
+        <div class="cta">
+            <a class="btn primary" href="https://github.com/matte27brcst/Levelator-23/raw/main/release/levelator-23-v2.zip" target="_blank" rel="noopener">↓ Scarica ZIP · v2.0 (40 MB)</a>
+            <a class="btn" href="https://github.com/matte27brcst/Levelator-23" target="_blank" rel="noopener">↓ Sorgenti su GitHub</a>
+            <a class="btn" href="https://realevirtuale.it/software.html#levelator" target="_blank" rel="noopener">realevirtuale.it</a>
+        </div>
+        <p class="note">Nello ZIP trovi l'eseguibile, FFmpeg e la guida. Nessuna installazione richiesta: estrai e avvia.</p>
+    </div>
+
+    <figure class="shot">
+        <svg viewBox="0 0 1120 300" role="img" aria-label="Schema: file WAV, MP3 e FLAC entrano in Levelator-23 e diventano WAV 48 kHz 16 bit o MP3 320 kbps a −23 LUFS">
+            <rect width="1120" height="300" fill="#0b1220"/>
+            <g opacity=".35" stroke="#1e2a40">
+                <path d="M0 50H1120M0 100H1120M0 150H1120M0 200H1120M0 250H1120"/>
+                <path d="M112 0V300M224 0V300M336 0V300M448 0V300M560 0V300M672 0V300M784 0V300M896 0V300M1008 0V300"/>
+            </g>
+            <!-- input -->
+            <g font-family="JetBrains Mono, Consolas, monospace" font-size="14">
+                <rect x="56" y="58" width="170" height="46" rx="10" fill="#121b2c" stroke="#22d3ee" stroke-width="1.5"/>
+                <text x="141" y="87" text-anchor="middle" fill="#e8eef8">WAV</text>
+                <rect x="56" y="126" width="170" height="46" rx="10" fill="#121b2c" stroke="#22d3ee" stroke-width="1.5"/>
+                <text x="141" y="155" text-anchor="middle" fill="#e8eef8">MP3</text>
+                <rect x="56" y="194" width="170" height="46" rx="10" fill="#121b2c" stroke="#22d3ee" stroke-width="1.5"/>
+                <text x="141" y="223" text-anchor="middle" fill="#e8eef8">FLAC</text>
+            </g>
+            <!-- arrows in -->
+            <g stroke="#22d3ee" stroke-width="2" fill="none">
+                <path d="M226 81 C 280 81, 280 136, 330 140"/>
+                <path d="M226 149 H 330"/>
+                <path d="M226 217 C 280 217, 280 162, 330 158"/>
+                <path d="M326 134 L 334 140 L 326 146"/>
+                <path d="M326 144 L 334 150 L 326 156"/>
+            </g>
+            <!-- processor -->
+            <rect x="340" y="76" width="310" height="148" rx="16" fill="#121b2c" stroke="#3b82f6" stroke-width="1.6"/>
+            <text x="495" y="112" text-anchor="middle" fill="#e8eef8" font-family="Inter, Segoe UI, sans-serif" font-size="22" font-weight="700">Levelator-23</text>
+            <text x="495" y="136" text-anchor="middle" fill="#93a3ba" font-family="JetBrains Mono, Consolas, monospace" font-size="12">loudnorm · 2 passaggi</text>
+            <rect x="370" y="158" width="250" height="42" rx="9" fill="#0b1220" stroke="#1e2a40"/>
+            <text x="495" y="184" text-anchor="middle" fill="#22d3ee" font-family="JetBrains Mono, Consolas, monospace" font-size="15" font-weight="700">−23 LUFS</text>
+            <!-- arrows out -->
+            <g stroke="#a78bfa" stroke-width="2" fill="none">
+                <path d="M650 136 C 700 136, 700 108, 750 108"/>
+                <path d="M650 164 C 700 164, 700 192, 750 192"/>
+                <path d="M744 102 L 752 108 L 744 114"/>
+                <path d="M744 186 L 752 192 L 744 198"/>
+            </g>
+            <!-- output -->
+            <g font-family="JetBrains Mono, Consolas, monospace" font-size="13">
+                <rect x="760" y="72" width="304" height="72" rx="10" fill="#121b2c" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="912" y="103" text-anchor="middle" fill="#e8eef8">WAV · 48 kHz · 16 bit</text>
+                <text x="912" y="125" text-anchor="middle" fill="#93a3ba">PCM lineare</text>
+                <rect x="760" y="156" width="304" height="72" rx="10" fill="#121b2c" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="912" y="187" text-anchor="middle" fill="#e8eef8">MP3 · 320 kbps · 48 kHz</text>
+                <text x="912" y="209" text-anchor="middle" fill="#93a3ba">CBR</text>
+            </g>
+            <text x="56" y="276" fill="#93a3ba" font-family="JetBrains Mono, Consolas, monospace" font-size="12">True Peak −1 dBTP · LRA 11 · cartella di uscita: normlize</text>
+        </svg>
+        <figcaption>Dal file di origine al file pronto per l'emissione: due passaggi, misura e regolazione lineare.</figcaption>
+    </figure>
+
+    <section id="funzioni">
+        <h2>Cosa fa</h2>
+        <p class="sub">Tutto il necessario per portare i file audio al livello standard della radio.</p>
+        <div class="grid">
+            <div class="card">
+                <div class="ico">🎚</div>
+                <h3>Normalizzazione a due passaggi</h3>
+                <p>Prima misura il loudness del file, poi applica una regolazione lineare (stile Adobe Audition). Nessun pompaggio del segnale.</p>
+            </div>
+            <div class="card">
+                <div class="ico">🎯</div>
+                <h3>Target −23 LUFS</h3>
+                <p>Loudness integrato a −23 LUFS, true peak −1 dBTP e LRA 11, secondo lo standard EBU R128.</p>
+            </div>
+            <div class="card">
+                <div class="ico">🎵</div>
+                <h3>Formati in ingresso</h3>
+                <p>WAV, MP3 e FLAC. Trascini i file nella finestra principale e li aggiungi alla lista di lavorazione.</p>
+            </div>
+            <div class="card">
+                <div class="ico">📦</div>
+                <h3>Uscita WAV o MP3</h3>
+                <p>WAV PCM 16 bit 48 kHz (predefinito) oppure MP3 320 kbps CBR 48 kHz. Scegli il formato dal menu della finestra.</p>
+            </div>
+            <div class="card">
+                <div class="ico">📁</div>
+                <h3>Cartella automatica</h3>
+                <p>I file normalizzati vengono creati nella sottocartella <code>normlize</code> della cartella di origine, con lo stesso nome. Puoi anche scegliere una destinazione personalizzata.</p>
+            </div>
+            <div class="card">
+                <div class="ico">⚙️</div>
+                <h3>Elaborazione in serie</h3>
+                <p>I file vengono elaborati uno alla volta, con stato e avanzamento per ogni elemento della lista.</p>
+            </div>
+            <div class="card">
+                <div class="ico">📦</div>
+                <h3>FFmpeg incluso</h3>
+                <p>Lo ZIP contiene già <code>ffmpeg.exe</code>: non serve installare altro e non serve la connessione.</p>
+            </div>
+            <div class="card">
+                <div class="ico">📻</div>
+                <h3>Pensato per la radio</h3>
+                <p>Nato per preparare in modo rapido i file destinati all'emissione, con lo stesso livello di tutti i contenuti.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="come-funziona">
+        <h2>Come funziona</h2>
+        <p class="sub">Quattro passaggi, dalla cartella alla normalizzazione.</p>
+        <ol class="steps">
+            <li>Trascina i file audio nella finestra principale.</li>
+            <li>Scegli il formato di uscita: <span class="inline-code">WAV</span> (predefinito) o <span class="inline-code">MP3</span>.</li>
+            <li>Premi <span class="inline-code">AVVIA NORMALIZZAZIONE</span>. I file normalizzati vengono creati nella sottocartella <span class="inline-code">normlize</span> della cartella di origine, con lo stesso nome.</li>
+            <li>Se vuoi, attiva la cartella personalizzata e scegli una destinazione diversa.</li>
+        </ol>
+    </section>
+
+    <section id="download">
+        <h2>Download</h2>
+        <p class="sub">Pacchetto pronto all'uso per Windows 10/11. Richiede .NET Framework 4.7.2.</p>
+        <div class="cols">
+            <div>
+                <p class="col-title">Pacchetto v2.0</p>
+                <div class="table-wrap">
+                    <table class="files">
+                        <tr><th>File</th><th>Contenuto</th></tr>
+                        <tr><td><code>Levelator -23lufs.exe</code></td><td>Programma (Windows)</td></tr>
+                        <tr><td><code>ffmpeg.exe</code></td><td>Motore di conversione e normalizzazione</td></tr>
+                        <tr><td><code>info programma.txt</code></td><td>Istruzioni rapide</td></tr>
+                        <tr><td><code>release/levelator-23-v2.zip</code></td><td>Il pacchetto completo (40 MB) nel repository</td></tr>
+                    </table>
+                </div>
+                <p class="note">Le versioni precedenti con target −16 LUFS non sono distribuite in questo repository.</p>
+            </div>
+            <div>
+                <p class="col-title">Requisiti</p>
+                <div class="table-wrap">
+                    <table class="files">
+                        <tr><th>Voce</th><th>Valore</th></tr>
+                        <tr><td>Sistema</td><td>Windows 10 / 11</td></tr>
+                        <tr><td>Runtime</td><td>.NET Framework 4.7.2</td></tr>
+                        <tr><td>Connessione</td><td>Non necessaria</td></tr>
+                        <tr><td>Installazione</td><td>Nessuna: estrai lo ZIP e avvia l'exe</td></tr>
+                        <tr><td>Ingresso</td><td>WAV · MP3 · FLAC</td></tr>
+                        <tr><td>Uscita</td><td>WAV 48 kHz 16 bit · MP3 320 kbps 48 kHz</td></tr>
+                        <tr><td>Target</td><td>−23 LUFS · true peak −1 dBTP · LRA 11</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sorgenti">
+        <h2>Sorgenti e build</h2>
+        <p class="sub">App WinForms in C# per .NET Framework 4.7.2. Si compila con Visual Studio 2022.</p>
+        <div class="cols">
+            <div>
+                <p class="col-title">Come compilare</p>
+                <ol class="steps">
+                    <li>Apri <span class="inline-code">src/Levelator -23 48khz.slnx</span> in Visual Studio 2022.</li>
+                    <li>Compila in configurazione <span class="inline-code">Release</span>: l'eseguibile viene creato in <span class="inline-code">bin\Release\Levelator -23lufs.exe</span>.</li>
+                    <li>Copia <span class="inline-code">ffmpeg.exe</span> accanto all'eseguibile, oppure usa lo ZIP già pronto in <span class="inline-code">release/</span>.</li>
+                </ol>
+                <p class="col-title" style="margin-top:26px">Comando FFmpeg</p>
+                <pre><code>-i "input" -af "loudnorm=I=-23:LRA=11:TP=-1.0:print_format=json" -f null -
+-i "input" -af "loudnorm=I=-23:LRA=11:TP=-1.0:measured_I=…:measured_TP=…:measured_LRA=…:measured_thresh=…:offset=…:linear=true" -ar 48000 -c:a pcm_s16le "output.wav"
+-i "input" -af "loudnorm=I=-23:LRA=11:TP=-1.0:measured_I=…:measured_TP=…:measured_LRA=…:measured_thresh=…:offset=…:linear=true" -ar 48000 -c:a libmp3lame -b:a 320k "output.mp3"</code></pre>
+            </div>
+            <div>
+                <p class="col-title">File del progetto</p>
+                <div class="table-wrap">
+                    <table class="files">
+                        <tr><th>Percorso</th><th>Contenuto</th></tr>
+                        <tr><td><code>src/Levelator -23 48khz.slnx</code></td><td>Soluzione Visual Studio</td></tr>
+                        <tr><td><code>src/Levelator -23 48khz/</code></td><td>Sorgenti C#: <code>Form1.cs</code>, <code>Form1.Designer.cs</code>, <code>Program.cs</code>, <code>Properties/</code></td></tr>
+                        <tr><td><code>src/Levelator -23 48khz/Levelator -23 48khz.csproj</code></td><td>Progetto WinForms .NET Framework 4.7.2</td></tr>
+                        <tr><td><code>release/levelator-23-v2.zip</code></td><td>Pacchetto compilato con FFmpeg e guida</td></tr>
+                        <tr><td><code>docs/</code></td><td>Questa pagina del progetto</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        Levelator-23 — normalizzatore audio a −23 LUFS · <a href="https://realevirtuale.it/software.html#levelator">RealeVirtuale</a> ·
+        <a href="https://github.com/matte27brcst/Levelator-23/raw/main/release/levelator-23-v2.zip">Scarica ZIP</a> ·
+        <a href="https://github.com/matte27brcst/Levelator-23">GitHub</a>
+    </footer>
+</div>
+</body>
+</html>
